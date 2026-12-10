@@ -12,6 +12,13 @@ Distance-AF Multimer refines AlphaFold-Multimer models of protein complexes with
 
 **Steps 1, 2, and 4 are optional.** Skip Step 1 if you already have an AlphaFold-Multimer embedding and its matching initial model; skip Step 2 if you have your own template/start structure; skip Step 4 if you use your own ranking method.
 
+## Run on Google Colab
+
+Two notebooks run the release in Google Colab without a local installation. Click a badge to open the notebook in Colab, fill in its form, and choose Runtime → Run all. Both include the 2N97 example, so you can try them without your own files. Details and troubleshooting: [notebooks/README.md](notebooks/README.md).
+
++ [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/kiharalab/Distance-AFM/blob/main/notebooks/Distance_AFM_Colab.ipynb) **Refinement, GPU** ([Distance_AFM_Colab.ipynb](https://colab.research.google.com/github/kiharalab/Distance-AFM/blob/main/notebooks/Distance_AFM_Colab.ipynb)): runs one Step 3 refinement per run on a T4 GPU, directly from the AFM model or from one start structure. You bring `unrelaxed_model_1_multimer_v2_pred_0.pdb` and `result_model_1_multimer_v2_pred_0.pkl` from Step 1, the chain sequences and your restraints, plus one start PDB for a start-structure run.
++ [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/kiharalab/Distance-AFM/blob/main/notebooks/Distance_AFM_Start_Structures_Colab.ipynb) **Start structures, CPU** ([Distance_AFM_Start_Structures_Colab.ipynb](https://colab.research.google.com/github/kiharalab/Distance-AFM/blob/main/notebooks/Distance_AFM_Start_Structures_Colab.ipynb)): runs Step 2 on a CPU runtime and writes the start structures for the GPU notebook. You bring `unrelaxed_model_1_multimer_v2_pred_0.pdb` from Step 1, the chain sequences and your point-distance restraints, with at least one inter-chain restraint.
+
 Copyright (C) 2026 Kai Ling, Yuanyuan Zhang, Zicong Zhang, Tsukasa Nakamura, Daisuke Kihara, and Purdue University.
 
 License: GPL v3 (see [LICENSE](LICENSE)). Please contact us if you are interested in a different license, for example for commercial use.
