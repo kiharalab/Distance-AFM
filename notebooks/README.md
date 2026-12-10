@@ -101,10 +101,10 @@ The fields shown in the form of both notebooks:
 
 | Field | Default | Meaning |
 |---|---|---|
-| `use_release_example` | on | Use the bundled 2N97 example; turn it off to use your own inputs (and for bounds). |
-| `target_name` | `my_complex` | Name of your target: letters, digits, `.`, `_` and `-`, at most 64 characters. |
+| `use_release_example` | on | Use the bundled 2N97 example; turn it off to use your own inputs (and, in the GPU notebook, for bounds). |
+| `target_name` | `my_complex` | Name of your target: an ASCII letter or digit first, then letters, digits, `.`, `_` and `-`, at most 64 characters in all. |
 | `sequences` | empty | One sequence per chain, in PDB chain order, separated by `:` (see [Sequences](#sequences)). |
-| `restraints_text` | empty | Restraint rows (see [Restraints](#restraints)); leave empty to use `restraints_path` or an upload. |
+| `restraints_text` | empty | Restraint rows (see [Restraints](#restraints)). Set either this or `restraints_path`, not both; leave both empty to upload a file. |
 
 GPU notebook only:
 
@@ -112,17 +112,17 @@ GPU notebook only:
 |---|---|---|
 | `distance_mode` | `point` | `point` distances, or `bounds` (lower and upper bound per row, `--dist_range=1`). |
 | `refinement` | `afm_direct` | `afm_direct` refines the AFM model itself (README Step 3a); `start_structure` refines from one uploaded start PDB (Step 3b); `resume` continues an interrupted run from its last `..._epoch<e>.zip` (see [Resume](#resume)). |
-| `start_chain_mapping` | empty | Only for a start PDB with other chain IDs, as start chain to AFM chain pairs, for example `A:B, B:C` (see [Start chain mapping](#start-chain-mapping)). |
+| `start_chain_mapping` | empty | Only if the start PDB's chain IDs or chain order differ from the AFM model, as start chain to AFM chain pairs, for example `A:B, B:C`, or `B:B, C:C` to reorder the same IDs (see [Start chain mapping](#start-chain-mapping)). |
 | `preset` | `release` | `release`, `reduced` or `smoke` (see [Presets](#presets-early-stopping-and-coarse-tuning)). `smoke` only checks that the notebook runs end to end (about 6–10 min on a T4, estimate); its models are not usable results. |
 | `seed` | 999 | `--seed` (999 is the release default). |
 | `point_tolerance_angstrom` | 1.0 | With `point` distances, a restraint counts as satisfied in the results if \|model − target\| ≤ this many Å. |
-| `save_to_drive` | off | Also save every ZIP to Google Drive; cell 1 asks for access. Recommended for `release` runs (see [Google Drive](#google-drive)). |
+| `save_to_drive` | off | Also copy each ZIP to Google Drive; cell 1 asks for access, and a copy counts only once the notebook reports it as verified. Recommended for `release` runs (see [Google Drive](#google-drive)). |
 
 Fields that are not in the form: double-click the Inputs form (or use the cell's "Show code") to edit them in the code.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `initial_pdb_path`, `embedding_path`, `restraints_path` | empty | Paths on the VM; in Colab, leave them empty to upload the files when the validation cell runs. `restraints_path` is used only when `restraints_text` is empty. The CPU notebook has `initial_pdb_path` and `restraints_path` only. |
+| `initial_pdb_path`, `embedding_path`, `restraints_path` | empty | Paths on the VM; in Colab, leave them empty to upload the files when the validation cell runs. Set either `restraints_path` or `restraints_text`, not both; giving both stops the validation cell with an error. The CPU notebook has `initial_pdb_path` and `restraints_path` only. |
 | `start_pdb_path` | empty | GPU notebook: one start structure PDB per run (`refinement = start_structure`, or resume of such a run). |
 | `resume_zip_path` | empty | GPU notebook, `refinement = resume`: the last `..._epoch<e>.zip` of the interrupted run. |
 | `output_root` | empty | Default: `/content/distance-afm` in Colab, `./distance-afm` elsewhere. |
@@ -143,7 +143,7 @@ Give exactly one start PDB per run (`start_pdb_path`, or one file in the upload 
 
 ### Start chain mapping
 
-A start PDB must have the chain IDs of the AFM model in the same order, with the same sequences: the release pairs the chains of the start structure and the AFM model by position, so two chains with the same sequence in swapped order would silently be paired wrongly. If your start PDB names or orders the chains differently (for example, PDBs written by the release generator name the chains A, B, ...; the start-structure notebook prints the mapping to use), give `start_chain_mapping` as `start chain:AFM chain` pairs covering every chain once, for example `A:B, B:C`. The notebook then writes a copy with the chains renamed and put in the AFM order, and refines that copy.
+A start PDB must have the chain IDs of the AFM model in the same order, with the same sequences: the release pairs the chains of the start structure and the AFM model by position, so two chains with the same sequence in swapped order would silently be paired wrongly. If your start PDB names or orders the chains differently (for example, PDBs written by the release generator name the chains A, B, ...; the start-structure notebook prints the mapping to use), give `start_chain_mapping` as `start chain:AFM chain` pairs covering every chain once, for example `A:B, B:C` (or `B:B, C:C` if only the order differs). The notebook then writes a copy with the chains renamed and put in the AFM order, and refines that copy.
 
 ## Presets, early stopping and coarse tuning
 
@@ -178,7 +178,8 @@ Training stops early once the 10-epoch moving-average loss has not improved by m
 | 2N97 example (98 + 98) | `reduced` | either, 1000 epochs | about 18 min (35 min for both) | 18–28 min | 14–18 min |
 | 1SB0 (87 + 25) | `smoke` (notebook check only, no usable models) | `afm_direct`, 200 epochs | 3.8 min (release command line, no memory cap, no epoch ZIPs) | 4–8 min (one Colab Pro T4 run: 5.1 min refinement) | 3–5 min |
 | 1SB0 (87 + 25) | `release` | `afm_direct`, all 20000 epochs (no early stop) | 4.5 h (0.80 s/epoch) | 4.5–7.1 h | 3.6–4.5 h |
-| any of similar size | `release` | either, 3001–20000 epochs (early stopping) | 0.7–4.5 h | 0.7–7.1 h | 0.6–4.5 h |
+| any of similar size | `release` | `afm_direct`, 3001–20000 epochs (early stopping) | 0.7–4.5 h | 0.7–7.1 h | 0.6–4.5 h |
+| any of similar size | `release` | `start_structure`, about 4010–20000 epochs (early stopping) | 0.9–4.5 h | 0.9–7.1 h | 0.7–4.5 h |
 
 With `save_to_drive`, copying each epoch ZIP (about 86 MB) to Google Drive adds time that was not measured. Peak GPU memory was below 1.3 GiB (PyTorch) in all tests, so memory is not the limit on a T4; time is. A `release` run can take most of a free Colab session and may be stopped by usage limits; the ZIPs saved every `--val_epochs` epochs keep the intermediate models of a run that is cut short.
 
@@ -192,7 +193,7 @@ The notebook therefore saves ZIPs while the refinement runs: each time the relea
 
 **Epoch ZIPs are not downloaded by the browser** (downloads of this size did not arrive in a test on Colab): they stay on the VM under `/content/distance-afm`, where you can download them from the Files panel on the left, and with `save_to_drive` they are also copied to Google Drive. To keep a copy without Drive, download it from the Files panel before the runtime ends.
 
-To resume after the runtime has ended you need the last epoch ZIP: from Google Drive if `save_to_drive` was on, otherwise only from a copy you downloaded from the Files panel before the runtime ended (while the same runtime is still alive, its path under `/content/distance-afm` works too). Use `save_to_drive` for `release` runs.
+To resume after the runtime has ended you need the last epoch ZIP: a Google Drive copy that the notebook reported as verified (with `save_to_drive`), or a copy you downloaded from the Files panel before the runtime ended (while the same runtime is still alive, its path under `/content/distance-afm` works too). Use `save_to_drive` for `release` runs, and if the notebook warns that an epoch ZIP's Drive copy failed, download that ZIP from the Files panel before the runtime ends.
 
 ## Browser downloads
 
@@ -220,7 +221,7 @@ When Drive fails, there are four separate cases:
 
 ### How to resume
 
-`refinement = resume` continues a run that was cut short, for example when the Colab runtime ended, from its last intermediate ZIP. Give that `..._epoch<e>.zip` as `resume_zip_path`, or upload it when cell 4 asks. The epoch ZIPs are not downloaded automatically, so it comes from Google Drive (its path under `/content/drive/MyDrive/Distance-AFM/` if `save_to_drive` was on), from the VM if the same runtime is still alive (its path under `/content/distance-afm`), or from a copy you downloaded from the Files panel; after the runtime has ended without Drive saving and without such a copy, the run cannot be resumed.
+`refinement = resume` continues a run that was cut short, for example when the Colab runtime ended, from its last intermediate ZIP. Give that `..._epoch<e>.zip` as `resume_zip_path`, or upload it when cell 4 asks. The epoch ZIPs are not downloaded automatically, so it comes from Google Drive (its path under `/content/drive/MyDrive/Distance-AFM/`, if `save_to_drive` was on and the notebook reported that copy as verified), from the VM if the same runtime is still alive (its path under `/content/distance-afm`), or from a copy you downloaded from the Files panel; after the runtime has ended without a verified Drive copy and without such a download, the run cannot be resumed.
 
 Give the same inputs, `preset`, `seed` and `distance_mode` as in the interrupted run, and for a `start_structure` run the same start PDB and `start_chain_mapping`; the refinement mode itself is read from the ZIP. A resumed run needs at least 10 epochs left before `--epochs`.
 
