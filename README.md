@@ -6,6 +6,7 @@
 [![Dependencies: conda](https://img.shields.io/badge/dependencies-conda-green)](environment.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-green)](LICENSE)
 [![bioRxiv: 2026.10.14.759232](https://img.shields.io/badge/bioRxiv-2026.10.14.759232-green)](https://www.biorxiv.org/content/10.64898/2026.10.14.759232v1)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/kiharalab/Distance-AFM/blob/main/notebooks/Distance_AFM_Colab.ipynb)
 
 Distance-AF Multimer refines AlphaFold-Multimer models of protein complexes with distance constraints between residues. Given an AlphaFold-Multimer model, its embedding, and a set of intra- or inter-chain CA–CA distances, it fine-tunes the structure module on the target. For each target, we run refinement directly from the AlphaFold-Multimer model and separately with each generated or user-provided start structure. The resulting models form a candidate set for ranking with FTDMP and LZerD rank sum.
 
